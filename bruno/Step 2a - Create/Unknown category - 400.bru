@@ -1,0 +1,21 @@
+meta {
+  name: Unknown category - 400
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/listings
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {"title": "x", "price": 1, "category": "NONSENSE"}
+}
+
+tests {
+  test("status code 400, not 201 (category is the enum Category)", function () {
+    expect(res.status).to.equal(400);
+  });
+}

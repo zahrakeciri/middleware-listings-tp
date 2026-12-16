@@ -1,0 +1,32 @@
+meta {
+  name: Register a new account
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/auth/register
+  body: json
+  auth: none
+}
+
+body:json {
+  {"email": "{{newEmail}}", "username": "Newcomer", "password": "{{password}}"}
+}
+
+script:pre-request {
+  bru.setVar("newEmail", "user" + Date.now() + "@test.org");
+}
+
+tests {
+  test("status code 201", function () {
+    expect(res.status).to.equal(201);
+  });
+  test("role SELLER, no password, no passwordHash", function () {
+    expect(res.body.role).to.equal("SELLER");
+    expect(res.body).to.not.have.any.keys("password", "passwordHash");
+  });
+  test("body: id, email, username, role, registrationDate", function () {
+    expect(res.body).to.include.all.keys("id", "email", "username", "role", "registrationDate");
+  });
+}

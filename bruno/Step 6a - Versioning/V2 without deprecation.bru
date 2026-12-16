@@ -1,0 +1,21 @@
+meta {
+  name: V2 without deprecation
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/listings?version=V2
+  body: none
+  auth: inherit
+}
+
+tests {
+  test("status code 200", function () {
+    expect(res.status).to.equal(200);
+  });
+  test("no Deprecation, no Sunset", function () {
+    expect(res.headers["deprecation"]).to.equal(undefined);
+    expect(res.headers["sunset"]).to.equal(undefined);
+  });
+}

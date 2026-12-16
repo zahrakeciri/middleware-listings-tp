@@ -1,0 +1,30 @@
+databaseChangeLog:
+
+  - changeSet:
+      id: v1.1-1
+      author: zahra-celia
+      changes:
+        - addColumn:
+            tableName: listing
+            columns:
+              - column:
+                  name: negotiable
+                  type: BOOLEAN
+              - column:
+                  name: street_address
+                  type: VARCHAR(255)
+              - column:
+                  name: city
+                  type: VARCHAR(100)
+              - column:
+                  name: postal_code
+                  type: VARCHAR(20)
+              - column:
+                  name: country
+                  type: VARCHAR(100)
+              - column:
+                  name: latitude
+                  type: DOUBLE
+              - column:
+                  name: longitude
+                  type: DOUBLE

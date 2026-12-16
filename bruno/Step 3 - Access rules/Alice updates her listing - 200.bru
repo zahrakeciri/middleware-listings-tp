@@ -1,0 +1,21 @@
+meta {
+  name: Alice updates her listing - 200
+  type: http
+  seq: 11
+}
+
+put {
+  url: {{baseUrl}}/listings/{{bikeId}}
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {"title": "Bike", "price": 340, "category": "SPORTS"}
+}
+
+tests {
+  test("status code 200", function () {
+    expect(res.status).to.equal(200);
+  });
+}

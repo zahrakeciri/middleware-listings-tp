@@ -1,0 +1,25 @@
+meta {
+  name: Create a listing to delete
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/listings
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {"title": "Old desk", "price": 40, "category": "FURNITURE"}
+}
+
+script:post-response {
+  bru.setVar("deskId", res.body.id);
+}
+
+tests {
+  test("status code 201", function () {
+    expect(res.status).to.equal(201);
+  });
+}

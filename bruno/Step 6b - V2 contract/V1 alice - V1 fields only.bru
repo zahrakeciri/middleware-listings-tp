@@ -1,0 +1,20 @@
+meta {
+  name: V1 alice - V1 fields only
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/listings/{{bikeId}}?version=V1
+  body: none
+  auth: inherit
+}
+
+tests {
+  test("status code 200", function () {
+    expect(res.status).to.equal(200);
+  });
+  test("no V2 field", function () {
+    expect(res.body).to.not.have.any.keys("negotiable", "active", "streetAddress");
+  });
+}

@@ -1,0 +1,27 @@
+meta {
+  name: Read as XML
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/listings/{{bikeId}}
+  body: none
+  auth: inherit
+}
+
+headers {
+  Accept: application/xml
+}
+
+tests {
+  test("status code 200", function () {
+    expect(res.status).to.equal(200);
+  });
+  test("Content-Type application/xml", function () {
+    expect(res.headers["content-type"]).to.contain("application/xml");
+  });
+  test("the XML root element is <listing>, not the class name", function () {
+    expect(String(res.body).trim().startsWith("<listing>")).to.equal(true);
+  });
+}

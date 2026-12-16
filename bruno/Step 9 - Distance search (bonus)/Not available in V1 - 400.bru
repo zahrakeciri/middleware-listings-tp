@@ -1,0 +1,17 @@
+meta {
+  name: Not available in V1 - 400
+  type: http
+  seq: 8
+}
+
+get {
+  url: {{baseUrl}}/listings?version=V1&lat=48.86&lng=2.35&radius=5
+  body: none
+  auth: inherit
+}
+
+tests {
+  test("status code 400", function () {
+    expect(res.status).to.equal(400);
+  });
+}

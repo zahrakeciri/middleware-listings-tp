@@ -1,0 +1,32 @@
+meta {
+  name: XML in, XML out
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/listings
+  body: xml
+  auth: inherit
+}
+
+headers {
+  Content-Type: application/xml
+  Accept: application/xml
+}
+
+body:xml {
+  <listing><title>Kayak</title><price>500</price><category>SPORTS</category></listing>
+}
+
+tests {
+  test("status code 201", function () {
+    expect(res.status).to.equal(201);
+  });
+  test("Content-Type application/xml", function () {
+    expect(res.headers["content-type"]).to.contain("application/xml");
+  });
+  test("the XML carries the same field names", function () {
+    expect(String(res.body)).to.contain("<title>Kayak</title>");
+  });
+}

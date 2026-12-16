@@ -1,0 +1,20 @@
+meta {
+  name: No version is V1
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/listings/{{bikeId}}
+  body: none
+  auth: inherit
+}
+
+tests {
+  test("status code 200", function () {
+    expect(res.status).to.equal(200);
+  });
+  test("same body as ?version=V1", function () {
+    expect(res.body).to.eql(JSON.parse(bru.getVar("bikeBody")));
+  });
+}

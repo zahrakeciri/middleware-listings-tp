@@ -1,0 +1,17 @@
+auth {
+  mode: basic
+}
+
+auth:basic {
+  username: {{alice}}
+  password: {{password}}
+}
+
+docs {
+  # TP1 Listings API — verification requests
+
+  Every request authenticates as alice (HTTP Basic) unless it says otherwise.
+  1. Select the environment `local` (top right).
+  2. Run the folder `Setup - accounts` once per fresh database.
+  3. Run the folder of the step you are verifying: every test must be green.
+}

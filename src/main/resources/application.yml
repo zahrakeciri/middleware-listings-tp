@@ -1,0 +1,83 @@
+# =====================================================================
+#  Main configuration - exercise skeleton
+#  The skeleton starts the application (Spring context + Liquibase v1.0).
+#  To be completed: the configuration according to the subject.
+# =====================================================================
+spring:
+  application:
+    name: listings
+
+  # ---------------- Database (PostgreSQL) ----------------
+  # Defaults target the docker-compose service `listings-postgres` (see
+  # docker-compose.yml). The follow-up TPs (Keycloak / Monitoring) reuse the
+  # same service, so no change is needed there. `mvn spring-boot:run` works
+  # out of the box against the locally published instance on host port 5435.
+  # Every value can be overridden with an environment variable, e.g.
+  #   SPRING_DATASOURCE_URL, SPRING_DATASOURCE_USERNAME, SPRING_DATASOURCE_PASSWORD
+  datasource:
+    url: "jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5435}/${DB_NAME:listings}"
+    username: "${DB_USER:listings}"
+    password: "${DB_PASS:listings}"
+
+  # ---------------- JPA / Hibernate ----------------
+  jpa:
+    hibernate:
+      ddl-auto: none  # the schema is managed by Liquibase (not Hibernate)
+    properties:
+      hibernate:
+        format_sql: true
+        use_sql_comments: true
+    open-in-view: false
+
+  # ---------------- Liquibase ----------------
+  liquibase:
+    change-log: classpath:db/changelog/db.changelog-master.yaml
+
+  # NB: JSON + XML content negotiation is left to Spring by default;
+  #     to be enabled/implemented according to exercise.md Step 4 (bonus).
+
+  # ---------------- Serialization (Jackson) ----------------
+  # NB: null fields are NOT emitted by default (useful for the V1/V2
+  #     visibility contract: a missing field = not exposed).
+  jackson:
+    default-property-inclusion: non_null
+
+# ---------------- Monitoring / Actuator ----------------
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,liquibase   # liquibase: applied changeSets (Verify, Step 2a)
+  endpoint:
+    health:
+      show-details: when-authorized
+  metrics:
+    tags:
+      application: ${spring.application.name}
+
+# ---------------- API docs (OpenAPI / Swagger) ----------------
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operations-sorter: method
+
+# ---------------- Logging ----------------
+logging:
+  level:
+    com.app.listings: DEBUG
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n"
+
+# ---------------- Application properties ----------------
+listings:
+  # default active version (fallback) - see exercise.md Step 6
+  api:
+    default-version: V1
+    supported-versions: V1,V2
+  # GPS enrichment (Nominatim) - see exercise.md Step 7
+  geo:
+    enabled: true
+    endpoint: "https://nominatim.openstreetmap.org"
+    timeout-ms: 3000

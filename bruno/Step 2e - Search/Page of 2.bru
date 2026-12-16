@@ -1,0 +1,30 @@
+meta {
+  name: Page of 2
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/listings?page=0&size=2
+  body: none
+  auth: inherit
+}
+
+params:query {
+  page: 0
+  size: 2
+}
+
+tests {
+  test("status code 200", function () {
+    expect(res.status).to.equal(200);
+  });
+  test("page.size is 2, at most 2 items", function () {
+    expect(res.body.page.size).to.equal(2);
+    expect(res.body.content.length).to.be.at.most(2);
+  });
+  test("totalElements counts all listings, not only the page", function () {
+    expect(res.body.page.totalElements).to.be.at.least(res.body.content.length);
+    expect(res.body.page.totalPages).to.equal(Math.ceil(res.body.page.totalElements / 2));
+  });
+}

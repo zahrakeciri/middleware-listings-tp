@@ -1,0 +1,17 @@
+meta {
+  name: Radius not an integer - 400
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/listings?version=V2&lat=48.86&lng=2.35&radius=0.5
+  body: none
+  auth: inherit
+}
+
+tests {
+  test("status code 400", function () {
+    expect(res.status).to.equal(400);
+  });
+}

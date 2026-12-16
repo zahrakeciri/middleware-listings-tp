@@ -1,0 +1,25 @@
+meta {
+  name: Counter exists
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/actuator/metrics/listings.creations
+  body: none
+  auth: none
+}
+
+script:post-response {
+  bru.setVar("creations", res.body.measurements[0].value);
+}
+
+tests {
+  test("status code 200, not 404: the counter exists before any creation", function () {
+    expect(res.status).to.equal(200);
+  });
+  test("tag application = listings", function () {
+    const tag = res.body.availableTags.find(t => t.tag === "application");
+    expect(tag.values).to.include("listings");
+  });
+}

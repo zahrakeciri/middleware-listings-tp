@@ -1,0 +1,22 @@
+meta {
+  name: Migration applied
+  type: http
+  seq: 1
+}
+
+get {
+  url: {{baseUrl}}/actuator/liquibase
+  body: none
+  auth: none
+}
+
+tests {
+  test("Liquibase applied v1.1-v2-fields.yaml, after v1.0.2-listing.yaml", function () {
+    const beans = Object.values(res.body.contexts)[0].liquibaseBeans;
+    const files = Object.values(beans).flatMap(b => b.changeSets).map(c => c.changeLog);
+    const i = files.findIndex(f => f.endsWith("v1.0.2-listing.yaml"));
+    const j = files.findIndex(f => f.endsWith("v1.1-v2-fields.yaml"));
+    expect(j).to.be.above(i);
+    expect(i).to.be.at.least(0);
+  });
+}

@@ -1,0 +1,25 @@
+meta {
+  name: Address found by Nominatim
+  type: http
+  seq: 2
+}
+
+put {
+  url: {{baseUrl}}/listings/{{bikeId}}?version=V2
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {"title": "Bike", "price": 350, "category": "SPORTS", "streetAddress": "10 Rue de Rivoli", "city": "Paris", "country": "France"}
+}
+
+tests {
+  test("status code 200", function () {
+    expect(res.status).to.equal(200);
+  });
+  test("latitude and longitude are set", function () {
+    expect(res.body.latitude).to.be.a("number");
+    expect(res.body.longitude).to.be.a("number");
+  });
+}

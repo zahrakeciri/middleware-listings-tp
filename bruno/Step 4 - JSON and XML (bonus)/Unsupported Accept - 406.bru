@@ -1,0 +1,24 @@
+meta {
+  name: Unsupported Accept - 406
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{baseUrl}}/listings/{{bikeId}}
+  body: none
+  auth: inherit
+}
+
+headers {
+  Accept: text/csv
+}
+
+tests {
+  test("status code 406", function () {
+    expect(res.status).to.equal(406);
+  });
+  test("problem detail (application/problem+json)", function () {
+    expect(res.headers["content-type"]).to.contain("application/problem+json");
+  });
+}

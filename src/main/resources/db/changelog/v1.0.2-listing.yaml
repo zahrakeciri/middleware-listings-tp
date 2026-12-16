@@ -1,0 +1,48 @@
+#ajouter les 7 colonnes V1 de la table listing ,avant la table n avait que la colonneid
+
+
+
+
+databaseChangeLog:
+
+  - changeSet:
+      id: v1.0.2-1
+      author: zahra-celia
+      changes:
+        - addColumn:
+            tableName: listing
+            columns:
+              - column:
+                  name: title
+                  type: VARCHAR(120)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: description
+                  type: VARCHAR(2000)
+              - column:
+                  name: price
+                  type: NUMERIC(10, 2)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: category
+                  type: VARCHAR(32)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: creation_date
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: false
+              - column:
+                  name: active
+                  type: BOOLEAN
+                  defaultValueBoolean: true
+                  constraints:
+                    nullable: false
+              - column:
+                  name: user_id
+                  type: BIGINT
+                  constraints:
+                    nullable: false

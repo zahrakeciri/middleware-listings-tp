@@ -1,0 +1,21 @@
+meta {
+  name: Unknown id - 404
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/listings/999999
+  body: none
+  auth: inherit
+}
+
+tests {
+  test("status code 404, not 500", function () {
+    expect(res.status).to.equal(404);
+  });
+  test("problem detail whose detail names the id", function () {
+    expect(res.headers["content-type"]).to.contain("application/problem+json");
+    expect(res.body.detail).to.contain("999999");
+  });
+}

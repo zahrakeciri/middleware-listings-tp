@@ -1,0 +1,17 @@
+meta {
+  name: Non-numeric id - 400
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/listings/abc
+  body: none
+  auth: inherit
+}
+
+tests {
+  test("status code 400", function () {
+    expect(res.status).to.equal(400);
+  });
+}

@@ -1,0 +1,21 @@
+meta {
+  name: Blank title - 422
+  type: http
+  seq: 4
+}
+
+put {
+  url: {{baseUrl}}/listings/{{lampId}}
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {"title": "", "price": 30, "category": "HOUSEHOLD"}
+}
+
+tests {
+  test("status code 422 (same rules as creation)", function () {
+    expect(res.status).to.equal(422);
+  });
+}

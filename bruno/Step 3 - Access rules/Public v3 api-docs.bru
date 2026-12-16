@@ -1,0 +1,17 @@
+meta {
+  name: Public v3 api-docs
+  type: http
+  seq: 26
+}
+
+get {
+  url: {{baseUrl}}/v3/api-docs
+  body: none
+  auth: none
+}
+
+tests {
+  test("status code 200 without credentials", function () {
+    expect(res.status).to.equal(200);
+  });
+}

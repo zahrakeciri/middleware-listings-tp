@@ -1,0 +1,26 @@
+meta {
+  name: Create a listing to update
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/listings
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {"title": "Lamp", "price": 25, "category": "HOUSEHOLD"}
+}
+
+script:post-response {
+  bru.setVar("lampId", res.body.id);
+  bru.setVar("lampCreationDate", res.body.creationDate);
+}
+
+tests {
+  test("status code 201", function () {
+    expect(res.status).to.equal(201);
+  });
+}

@@ -1,0 +1,21 @@
+meta {
+  name: Give it coordinates (V2)
+  type: http
+  seq: 2
+}
+
+put {
+  url: {{baseUrl}}/listings/{{nearId}}?version=V2
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {"title": "Near", "price": 10, "category": "OTHER", "latitude": 48.8566, "longitude": 2.3522}
+}
+
+tests {
+  test("status code 200", function () {
+    expect(res.status).to.equal(200);
+  });
+}

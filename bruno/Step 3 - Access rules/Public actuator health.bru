@@ -1,0 +1,17 @@
+meta {
+  name: Public actuator health
+  type: http
+  seq: 23
+}
+
+get {
+  url: {{baseUrl}}/actuator/health
+  body: none
+  auth: none
+}
+
+tests {
+  test("status code 200 without credentials", function () {
+    expect(res.status).to.equal(200);
+  });
+}

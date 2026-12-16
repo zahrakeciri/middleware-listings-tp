@@ -1,0 +1,17 @@
+meta {
+  name: Public actuator metrics
+  type: http
+  seq: 25
+}
+
+get {
+  url: {{baseUrl}}/actuator/metrics
+  body: none
+  auth: none
+}
+
+tests {
+  test("status code 200 without credentials", function () {
+    expect(res.status).to.equal(200);
+  });
+}

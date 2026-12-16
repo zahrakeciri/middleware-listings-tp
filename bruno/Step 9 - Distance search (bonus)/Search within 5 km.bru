@@ -1,0 +1,23 @@
+meta {
+  name: Search within 5 km
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/listings?version=V2&lat=48.86&lng=2.35&radius=5&size=1000
+  body: none
+  auth: inherit
+}
+
+tests {
+  test("status code 200", function () {
+    expect(res.status).to.equal(200);
+  });
+  test("the listing at 0.4 km is found", function () {
+    expect(res.body.content.map(i => i.id)).to.include(bru.getVar("nearId"));
+  });
+  test("every item has coordinates", function () {
+    res.body.content.forEach(i => { expect(i.latitude).to.be.a("number"); expect(i.longitude).to.be.a("number"); });
+  });
+}

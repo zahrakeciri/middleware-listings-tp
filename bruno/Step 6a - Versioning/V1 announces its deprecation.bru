@@ -1,0 +1,23 @@
+meta {
+  name: V1 announces its deprecation
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/listings?version=V1
+  body: none
+  auth: inherit
+}
+
+tests {
+  test("status code 200", function () {
+    expect(res.status).to.equal(200);
+  });
+  test("Deprecation: @1767225600", function () {
+    expect(res.headers["deprecation"]).to.equal("@1767225600");
+  });
+  test("Sunset: Fri, 1 Jan 2027 00:00:00 GMT", function () {
+    expect(res.headers["sunset"]).to.equal("Fri, 1 Jan 2027 00:00:00 GMT");
+  });
+}

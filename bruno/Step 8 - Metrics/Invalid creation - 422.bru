@@ -1,0 +1,21 @@
+meta {
+  name: Invalid creation - 422
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/listings
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {"title": "", "price": 0, "category": "OTHER"}
+}
+
+tests {
+  test("status code 422", function () {
+    expect(res.status).to.equal(422);
+  });
+}

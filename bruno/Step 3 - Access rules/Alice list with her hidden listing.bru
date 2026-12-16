@@ -1,0 +1,21 @@
+meta {
+  name: Alice list with her hidden listing
+  type: http
+  seq: 20
+}
+
+get {
+  url: {{baseUrl}}/listings?size=1000
+  body: none
+  auth: inherit
+}
+
+tests {
+  test("status code 200", function () {
+    expect(res.status).to.equal(200);
+  });
+  test("the hidden listing is in the list", function () {
+    const ids = res.body.content.map(i => i.id);
+    expect(ids.includes(bru.getVar("bikeId"))).to.equal(true);
+  });
+}

@@ -1,0 +1,17 @@
+meta {
+  name: Anonymous reads the listing - 200
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/listings/{{bikeId}}
+  body: none
+  auth: none
+}
+
+tests {
+  test("status code 200", function () {
+    expect(res.status).to.equal(200);
+  });
+}

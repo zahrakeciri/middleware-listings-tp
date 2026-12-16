@@ -1,0 +1,29 @@
+meta {
+  name: Bob updates alice listing - 403
+  type: http
+  seq: 9
+}
+
+put {
+  url: {{baseUrl}}/listings/{{bikeId}}
+  body: json
+  auth: basic
+}
+
+auth:basic {
+  username: {{bob}}
+  password: {{password}}
+}
+
+body:json {
+  {"title": "Bike", "price": 350, "category": "SPORTS"}
+}
+
+tests {
+  test("status code 403 (not 401, 404, or 500)", function () {
+    expect(res.status).to.equal(403);
+  });
+  test("problem detail (application/problem+json)", function () {
+    expect(res.headers["content-type"]).to.contain("application/problem+json");
+  });
+}

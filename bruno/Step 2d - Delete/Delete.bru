@@ -1,0 +1,18 @@
+meta {
+  name: Delete
+  type: http
+  seq: 2
+}
+
+delete {
+  url: {{baseUrl}}/listings/{{deskId}}
+  body: none
+  auth: inherit
+}
+
+tests {
+  test("status code 204, no body", function () {
+    expect(res.status).to.equal(204);
+    expect(res.body || "").to.equal("");
+  });
+}

@@ -1,0 +1,24 @@
+meta {
+  name: Read as JSON
+  type: http
+  seq: 5
+}
+
+get {
+  url: {{baseUrl}}/listings/{{bikeId}}
+  body: none
+  auth: inherit
+}
+
+headers {
+  Accept: application/json
+}
+
+tests {
+  test("status code 200", function () {
+    expect(res.status).to.equal(200);
+  });
+  test("Content-Type application/json", function () {
+    expect(res.headers["content-type"]).to.contain("application/json");
+  });
+}

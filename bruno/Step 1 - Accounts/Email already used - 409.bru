@@ -1,0 +1,24 @@
+meta {
+  name: Email already used - 409
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/auth/register
+  body: json
+  auth: none
+}
+
+body:json {
+  {"email": "{{alice}}", "username": "Alice2", "password": "{{password}}"}
+}
+
+tests {
+  test("status code 409", function () {
+    expect(res.status).to.equal(409);
+  });
+  test("problem detail (application/problem+json)", function () {
+    expect(res.headers["content-type"]).to.contain("application/problem+json");
+  });
+}

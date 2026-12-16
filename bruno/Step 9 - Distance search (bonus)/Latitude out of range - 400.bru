@@ -1,0 +1,17 @@
+meta {
+  name: Latitude out of range - 400
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{baseUrl}}/listings?version=V2&lat=91&lng=2.35&radius=5
+  body: none
+  auth: inherit
+}
+
+tests {
+  test("status code 400", function () {
+    expect(res.status).to.equal(400);
+  });
+}

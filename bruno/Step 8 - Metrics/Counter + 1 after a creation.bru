@@ -1,0 +1,24 @@
+meta {
+  name: Counter + 1 after a creation
+  type: http
+  seq: 3
+}
+
+get {
+  url: {{baseUrl}}/actuator/metrics/listings.creations
+  body: none
+  auth: none
+}
+
+script:post-response {
+  bru.setVar("creationsAfter", res.body.measurements[0].value);
+}
+
+tests {
+  test("status code 200", function () {
+    expect(res.status).to.equal(200);
+  });
+  test("one more", function () {
+    expect(res.body.measurements[0].value).to.equal(bru.getVar("creations") + 1);
+  });
+}

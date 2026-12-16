@@ -1,0 +1,17 @@
+meta {
+  name: Delete again - 404
+  type: http
+  seq: 4
+}
+
+delete {
+  url: {{baseUrl}}/listings/{{deskId}}
+  body: none
+  auth: inherit
+}
+
+tests {
+  test("status code 404, not 204", function () {
+    expect(res.status).to.equal(404);
+  });
+}

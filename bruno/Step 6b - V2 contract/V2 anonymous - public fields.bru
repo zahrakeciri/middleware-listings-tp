@@ -1,0 +1,20 @@
+meta {
+  name: V2 anonymous - public fields
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/listings/{{bikeId}}?version=V2
+  body: none
+  auth: none
+}
+
+tests {
+  test("status code 200", function () {
+    expect(res.status).to.equal(200);
+  });
+  test("negotiable, no private field", function () {
+    expect(Object.keys(res.body).sort()).to.eql(["category", "creationDate", "id", "negotiable", "price", "title"]);
+  });
+}

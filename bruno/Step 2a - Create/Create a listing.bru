@@ -1,0 +1,27 @@
+meta {
+  name: Create a listing
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/listings
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {"title": "Bike", "description": "road bike", "price": 350, "category": "SPORTS"}
+}
+
+tests {
+  test("status code 201", function () {
+    expect(res.status).to.equal(201);
+  });
+  test("Location header points to /listings/{id}", function () {
+    expect(res.headers["location"]).to.match(new RegExp("/listings/" + res.body.id + "$"));
+  });
+  test("V1 body: exactly id, title, description, price, category, creationDate", function () {
+    expect(Object.keys(res.body).sort()).to.eql(["category", "creationDate", "description", "id", "price", "title"]);
+  });
+}

@@ -1,0 +1,20 @@
+meta {
+  name: OpenAPI V1 group
+  type: http
+  seq: 9
+}
+
+get {
+  url: {{baseUrl}}/v3/api-docs/listings-v1
+  body: none
+  auth: none
+}
+
+tests {
+  test("status code 200", function () {
+    expect(res.status).to.equal(200);
+  });
+  test("title Listings API V1", function () {
+    expect(res.body.info.title).to.equal("Listings API V1");
+  });
+}

@@ -1,0 +1,21 @@
+meta {
+  name: Unknown id - 404
+  type: http
+  seq: 5
+}
+
+put {
+  url: {{baseUrl}}/listings/999999
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {"title": "x", "price": 1, "category": "OTHER"}
+}
+
+tests {
+  test("status code 404", function () {
+    expect(res.status).to.equal(404);
+  });
+}

@@ -1,0 +1,32 @@
+meta {
+  name: Geocoder never answers
+  type: http
+  seq: 2
+}
+
+put {
+  url: {{baseUrl}}/listings/{{bikeId}}?version=V2
+  body: json
+  auth: inherit
+}
+
+body:json {
+  {"title": "Bike", "price": 350, "category": "SPORTS", "streetAddress": "10 Rue de Rivoli", "city": "Paris"}
+}
+
+tests {
+  test("status code 200: the update succeeds anyway", function () {
+    expect(res.status).to.equal(200);
+  });
+  test("answered in less than 4 s (read timeout of 3 s)", function () {
+    expect(res.getResponseTime()).to.be.below(4000);
+    expect(res.getResponseTime()).to.be.above(2500);
+  });
+  test("no coordinates", function () {
+    expect(res.body).to.not.have.any.keys("latitude", "longitude");
+  });
+}
+
+docs {
+  Run this folder only after the slow-geo setup of docs/verification.md §3.
+}

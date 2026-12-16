@@ -1,0 +1,28 @@
+meta {
+  name: XML in, JSON out by default
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/listings
+  body: xml
+  auth: inherit
+}
+
+headers {
+  Content-Type: application/xml
+}
+
+body:xml {
+  <listing><title>Canoe</title><price>400</price><category>SPORTS</category></listing>
+}
+
+tests {
+  test("status code 201", function () {
+    expect(res.status).to.equal(201);
+  });
+  test("Content-Type application/json", function () {
+    expect(res.headers["content-type"]).to.contain("application/json");
+  });
+}

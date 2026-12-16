@@ -1,0 +1,31 @@
+meta {
+  name: Filter category and maxPrice
+  type: http
+  seq: 4
+}
+
+get {
+  url: {{baseUrl}}/listings?category=SPORTS&maxPrice=120
+  body: none
+  auth: inherit
+}
+
+params:query {
+  category: SPORTS
+  maxPrice: 120
+}
+
+tests {
+  test("status code 200", function () {
+    expect(res.status).to.equal(200);
+  });
+  test("at least the Skateboard (maxPrice is inclusive)", function () {
+    expect(res.body.content.map(i => i.title)).to.include("Skateboard");
+  });
+  test("only SPORTS listings at 120 or less", function () {
+    res.body.content.forEach(i => {
+      expect(i.category).to.equal("SPORTS");
+      expect(Number(i.price)).to.be.at.most(120);
+    });
+  });
+}

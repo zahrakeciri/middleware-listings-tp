@@ -1,0 +1,17 @@
+meta {
+  name: Version 1 accepted
+  type: http
+  seq: 6
+}
+
+get {
+  url: {{baseUrl}}/listings?version=1
+  body: none
+  auth: inherit
+}
+
+tests {
+  test("status code 200", function () {
+    expect(res.status).to.equal(200);
+  });
+}

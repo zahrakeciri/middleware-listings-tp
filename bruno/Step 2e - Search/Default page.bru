@@ -1,0 +1,24 @@
+meta {
+  name: Default page
+  type: http
+  seq: 2
+}
+
+get {
+  url: {{baseUrl}}/listings
+  body: none
+  auth: inherit
+}
+
+tests {
+  test("status code 200", function () {
+    expect(res.status).to.equal(200);
+  });
+  test("shape {content, page}", function () {
+    expect(res.body).to.have.all.keys("content", "page");
+    expect(res.body.page).to.include.all.keys("size", "number", "totalElements", "totalPages");
+  });
+  test("default size is 20", function () {
+    expect(res.body.page.size).to.equal(20);
+  });
+}

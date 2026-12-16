@@ -1,0 +1,21 @@
+meta {
+  name: Me as alice - 200
+  type: http
+  seq: 7
+}
+
+get {
+  url: {{baseUrl}}/auth/me
+  body: none
+  auth: inherit
+}
+
+tests {
+  test("status code 200", function () {
+    expect(res.status).to.equal(200);
+  });
+  test("same shape as the register response, no password", function () {
+    expect(res.body.email).to.equal(bru.getEnvVar("alice"));
+    expect(res.body).to.not.have.any.keys("password", "passwordHash");
+  });
+}
