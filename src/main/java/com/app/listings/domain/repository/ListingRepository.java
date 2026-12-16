@@ -1,5 +1,6 @@
 package com.app.listings.domain.repository;
 
+import java.util.List;
 import com.app.listings.domain.Category;
 import com.app.listings.domain.entity.Listing;
 import org.springframework.data.domain.Page;
@@ -28,4 +29,16 @@ public interface ListingRepository extends JpaRepository<Listing, Long> {
                          @Param("maxPrice") BigDecimal maxPrice,
                          @Param("callerId") Long callerId,
                          Pageable pageable);
+
+    /** Listings with coordinates, same filters and visibility as {@link #search}. */
+    @Query("""
+            SELECT l FROM Listing l
+            WHERE l.latitude IS NOT NULL AND l.longitude IS NOT NULL
+              AND (:category IS NULL OR l.category = :category)
+              AND (:maxPrice IS NULL OR l.price <= :maxPrice)
+              AND (l.active = true OR l.owner.id = :callerId)
+            """)
+    List<Listing> searchLocated(@Param("category") Category category,
+                                @Param("maxPrice") BigDecimal maxPrice,
+                                @Param("callerId") Long callerId);
 }

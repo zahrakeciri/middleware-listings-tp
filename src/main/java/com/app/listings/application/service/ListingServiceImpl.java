@@ -1,5 +1,12 @@
 package com.app.listings.application.service;
 
+import com.app.listings.application.port.GeocodingPort;
+import com.app.listings.application.port.GeocodingPort.Coordinates;
+import org.springframework.data.domain.PageImpl;
+import java.util.Comparator;
+import java.util.List;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import com.app.listings.domain.Category;
 import com.app.listings.domain.entity.Listing;
 import com.app.listings.domain.entity.User;
@@ -35,9 +42,11 @@ public class ListingServiceImpl implements ListingService {
     private final ListingRepository listingRepository;
     private final UserRepository userRepository;
     private final Counter creations;
+    private final GeocodingPort geocoding;
 
     public ListingServiceImpl(ListingRepository listingRepository, UserRepository userRepository,
-                              MeterRegistry meterRegistry) {
+                              MeterRegistry meterRegistry, GeocodingPort geocoding) {
+        this.geocoding = geocoding;
         this.listingRepository = listingRepository;
         this.userRepository = userRepository;
         this.creations = Counter.builder(CREATIONS_METRIC)
@@ -58,6 +67,7 @@ public class ListingServiceImpl implements ListingService {
                 .withOwner(owner);
         if (dto instanceof ListingV2RequestDto v2) {
             applyV2Fields(listing, v2);
+            locate(listing, v2);
         }
         Listing saved = listingRepository.save(listing);
         creations.increment();
@@ -82,6 +92,29 @@ public class ListingServiceImpl implements ListingService {
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public Page<Listing> searchAround(double lat, double lng, int radiusKm, Category category,
+                                      BigDecimal maxPrice, Long requestingUserId, Pageable pageable) {
+        List<Listing> found = listingRepository.searchLocated(category, maxPrice, requestingUserId).stream()
+                .filter(l -> distanceKm(lat, lng, l) <= radiusKm)
+                .sorted(Comparator.comparingDouble(l -> distanceKm(lat, lng, l)))
+                .toList();
+        int from = (int) Math.min(pageable.getOffset(), found.size());
+        int to = Math.min(from + pageable.getPageSize(), found.size());
+        return new PageImpl<>(found.subList(from, to), pageable, found.size());
+    }
+
+    /** Haversine formula: distance on a sphere of radius 6371 km. */
+    private static double distanceKm(double lat, double lng, Listing listing) {
+        double dLat = Math.toRadians(listing.getLatitude() - lat);
+        double dLng = Math.toRadians(listing.getLongitude() - lng);
+        double a = Math.pow(Math.sin(dLat / 2), 2)
+                + Math.cos(Math.toRadians(lat)) * Math.cos(Math.toRadians(listing.getLatitude()))
+                * Math.pow(Math.sin(dLng / 2), 2);
+        return 2 * 6371 * Math.asin(Math.sqrt(a));
+    }
+
+    @Override
     public Listing update(Long id, Long requestingUserId, ListingRequestDto dto) {
         Listing listing = findById(id, requestingUserId);
         requireOwner(listing, requestingUserId);
@@ -94,6 +127,7 @@ public class ListingServiceImpl implements ListingService {
         }
         if (dto instanceof ListingV2RequestDto v2) {
             applyV2Fields(listing, v2);
+            locate(listing, v2);
         }
         return listing;
     }
@@ -103,6 +137,20 @@ public class ListingServiceImpl implements ListingService {
         Listing listing = findById(id, requestingUserId);
         requireOwner(listing, requestingUserId);
         listingRepository.delete(listing);
+    }
+
+    /** A new street address replaces the coordinates; null if the geocoder fails. */
+    private void locate(Listing listing, ListingV2RequestDto v2) {
+        if (v2.getStreetAddress() == null || v2.getStreetAddress().isBlank()) {
+            return;
+        }
+        String address = Stream.of(listing.getStreetAddress(), listing.getPostalCode(),
+                        listing.getCity(), listing.getCountry())
+                .filter(part -> part != null && !part.isBlank())
+                .collect(Collectors.joining(", "));
+        Coordinates found = geocoding.geocode(address).orElse(null);
+        listing.withLatitude(found == null ? null : found.latitude())
+                .withLongitude(found == null ? null : found.longitude());
     }
 
     private static void applyV2Fields(Listing listing, ListingV2RequestDto v2) {

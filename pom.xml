@@ -77,6 +77,12 @@
             <version>${springdoc.version}</version>
         </dependency>
 
+        <!-- =================== XML (Step 4) ================= -->
+        <dependency>
+            <groupId>tools.jackson.dataformat</groupId>
+            <artifactId>jackson-dataformat-xml</artifactId>
+        </dependency>
+
         <!-- =================== Tests ================= -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

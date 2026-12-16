@@ -1,5 +1,10 @@
 package com.app.listings.web.controller;
 
+import jakarta.validation.constraints.DecimalMax;
+import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.Null;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import com.app.listings.application.service.ListingService;
 import com.app.listings.application.service.UserService;
 import com.app.listings.domain.Category;
@@ -65,6 +70,10 @@ public class ListingController {
     @GetMapping(version = "1")
     public Page<ListingResponseDto> list(@RequestParam(required = false) Category category,
                                          @RequestParam(required = false) BigDecimal maxPrice,
+                                         // Distance search exists in V2 only: V1 rejects these parameters (400).
+                                         @RequestParam(required = false) @Null Double lat,
+                                         @RequestParam(required = false) @Null Double lng,
+                                         @RequestParam(required = false) @Null Integer radius,
                                          @PageableDefault(size = 20, sort = "id") Pageable pageable,
                                          Authentication authentication) {
         return listingService.list(category, maxPrice, callerId(authentication), pageable)
@@ -74,11 +83,23 @@ public class ListingController {
     @GetMapping(version = "2")
     public Page<ListingV2ResponseDto> listV2(@RequestParam(required = false) Category category,
                                              @RequestParam(required = false) BigDecimal maxPrice,
+                                             @RequestParam(required = false) @DecimalMin("-90") @DecimalMax("90") Double lat,
+                                             @RequestParam(required = false) @DecimalMin("-180") @DecimalMax("180") Double lng,
+                                             @RequestParam(required = false) @Min(1) Integer radius,
                                              @PageableDefault(size = 20, sort = "id") Pageable pageable,
-                                             Authentication authentication) {
+                                             Authentication authentication) throws MissingServletRequestParameterException {
         Long caller = callerId(authentication);
-        return listingService.list(category, maxPrice, caller, pageable)
-                .map(listing -> ListingV2ResponseDto.from(listing, caller));
+        Page<Listing> page;
+        if (lat == null && lng == null && radius == null) {
+            page = listingService.list(category, maxPrice, caller, pageable);
+        } else {
+            // All three or none.
+            if (lat == null) throw new MissingServletRequestParameterException("lat", "Double");
+            if (lng == null) throw new MissingServletRequestParameterException("lng", "Double");
+            if (radius == null) throw new MissingServletRequestParameterException("radius", "Integer");
+            page = listingService.searchAround(lat, lng, radius, category, maxPrice, caller, pageable);
+        }
+        return page.map(listing -> ListingV2ResponseDto.from(listing, caller));
     }
 
     @GetMapping(path = "/{id}", version = "1")

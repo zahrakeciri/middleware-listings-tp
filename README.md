@@ -8,7 +8,7 @@ This project is a classifieds API. Sellers can post listings and anyone can read
 It uses Spring Boot 4 with PostgreSQL and Liquibase.
 
 We did all the core steps: 1, 2a to 2e, 3, 5, 6a, 6b and 8.
-We did not do the bonus steps 4, 7 and 9.
+We also did the bonus steps 4 (XML), 7 (geolocation) and 9 (distance search).
 
 ## How to run
 
@@ -72,6 +72,27 @@ Example: `curl -u alice@test.org:secret123 "localhost:8080/listings/1?version=V2
 
 `GET /actuator/metrics/listings.creations` counts the listings created in V1 and V2.
 It starts at 0. It only goes up when a creation works (201).
+
+## XML (bonus)
+
+The listing endpoints read and write JSON or XML. JSON is the default. Errors are always JSON.
+
+```bash
+curl -u alice@test.org:secret123 -X POST localhost:8080/listings -H "Content-Type: application/xml" -H "Accept: application/xml" -d '<listing><title>Kayak</title><price>500</price><category>SPORTS</category></listing>'
+```
+
+## Geolocation (bonus)
+
+A V2 `POST` or `PUT` with a `streetAddress` asks Nominatim for the coordinates.
+The timeout is 3 seconds. If Nominatim fails, the listing is saved without coordinates and a WARN is logged.
+
+## Distance search (bonus)
+
+`curl "localhost:8080/listings?version=V2&lat=48.86&lng=2.35&radius=5"` (radius in km, closest first).
+
+We compute the distance in Java with the Haversine formula. It is simple and precise enough,
+but every listing with coordinates is loaded in memory. With many listings we would filter in SQL first
+(bounding box or PostGIS).
 
 ## Database
 

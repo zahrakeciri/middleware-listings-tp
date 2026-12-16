@@ -25,6 +25,9 @@ public interface ListingService {
 
     Page<Listing> list(Category category, BigDecimal maxPrice, Long requestingUserId, Pageable pageable);
 
+    Page<Listing> searchAround(double lat, double lng, int radiusKm, Category category,
+                              BigDecimal maxPrice, Long requestingUserId, Pageable pageable);
+
     Listing update(Long id, Long requestingUserId, ListingRequestDto dto);
 
     void delete(Long id, Long requestingUserId);

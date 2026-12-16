@@ -1,5 +1,6 @@
 package com.app.listings.web.advice;
 
+import org.springframework.http.MediaType;
 import com.app.listings.domain.exception.EmailAlreadyExistsException;
 import com.app.listings.domain.exception.ResourceNotFoundException;
 import org.springframework.http.HttpHeaders;
@@ -55,29 +56,45 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return handleExceptionInternal(ex, problem, headers, HttpStatus.UNPROCESSABLE_ENTITY, request);
     }
         @ExceptionHandler(InvalidApiVersionException.class)
-    public ProblemDetail handleInvalidApiVersion(InvalidApiVersionException ex) {
+    public ResponseEntity<ProblemDetail> handleInvalidApiVersion(InvalidApiVersionException ex) {
         ProblemDetail problem = ex.getBody();
         problem.setProperty("availableVersions", List.of("V1", "V2"));
-        return problem;
+        return asJson(problem);
     }
 
     @ExceptionHandler(EmailAlreadyExistsException.class)
-    public ProblemDetail handleEmailTaken(EmailAlreadyExistsException ex) {
-        return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage());
+    public ResponseEntity<ProblemDetail> handleEmailTaken(EmailAlreadyExistsException ex) {
+        return asJson(ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT, ex.getMessage()));
     }
 
     @ExceptionHandler(ResourceNotFoundException.class)
-    public ProblemDetail handleNotFound(ResourceNotFoundException ex) {
-        return ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.getMessage());
+    public ResponseEntity<ProblemDetail> handleNotFound(ResourceNotFoundException ex) {
+        return asJson(ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.getMessage()));
     }
 
     @ExceptionHandler(AccessDeniedException.class)
-    public ProblemDetail handleAccessDenied(AccessDeniedException ex) {
-        return ProblemDetail.forStatusAndDetail(HttpStatus.FORBIDDEN, ex.getMessage());
+    public ResponseEntity<ProblemDetail> handleAccessDenied(AccessDeniedException ex) {
+        return asJson(ProblemDetail.forStatusAndDetail(HttpStatus.FORBIDDEN, ex.getMessage()));
     }
 
     @ExceptionHandler(Exception.class)
-    public ProblemDetail handleGeneric(Exception ex) {
-        return ProblemDetail.forStatusAndDetail(HttpStatus.INTERNAL_SERVER_ERROR, ex.getMessage());
+    public ResponseEntity<ProblemDetail> handleGeneric(Exception ex) {
+        return asJson(ProblemDetail.forStatusAndDetail(HttpStatus.INTERNAL_SERVER_ERROR, ex.getMessage()));
+    }
+
+    /** Errors stay JSON even when the client asks for XML (Step 4). */
+    @Override
+    protected ResponseEntity<Object> createResponseEntity(
+            Object body, HttpHeaders headers, HttpStatusCode status, WebRequest request) {
+        HttpHeaders copy = new HttpHeaders();
+        copy.addAll(headers);
+        copy.setContentType(MediaType.APPLICATION_PROBLEM_JSON);
+        return new ResponseEntity<>(body, copy, status);
+    }
+
+    private static ResponseEntity<ProblemDetail> asJson(ProblemDetail problem) {
+        return ResponseEntity.status(problem.getStatus())
+                .contentType(MediaType.APPLICATION_PROBLEM_JSON)
+                .body(problem);
     }
 }
