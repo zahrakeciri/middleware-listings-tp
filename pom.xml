@@ -89,6 +89,12 @@
             <version>2.1.0-RC2</version>
         </dependency>
 
+        <dependency>
+            <groupId>com.google.genai</groupId>
+            <artifactId>google-genai</artifactId>
+            <version>1.78.0</version>
+        </dependency>
+
         <!-- =================== Tests ================= -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

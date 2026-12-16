@@ -1,5 +1,6 @@
 package com.app.listings.web.advice;
 
+import com.app.listings.ai.GeminiUnavailableException;
 import org.springframework.http.MediaType;
 import com.app.listings.domain.exception.EmailAlreadyExistsException;
 import com.app.listings.domain.exception.ResourceNotFoundException;
@@ -75,6 +76,13 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     @ExceptionHandler(AccessDeniedException.class)
     public ResponseEntity<ProblemDetail> handleAccessDenied(AccessDeniedException ex) {
         return asJson(ProblemDetail.forStatusAndDetail(HttpStatus.FORBIDDEN, ex.getMessage()));
+    }
+
+    @ExceptionHandler(GeminiUnavailableException.class)
+    public ResponseEntity<ProblemDetail> handleGeminiUnavailable(GeminiUnavailableException ex) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.SERVICE_UNAVAILABLE, ex.getMessage());
+        problem.setProperty("code", "LLM_UNAVAILABLE");
+        return asJson(problem);
     }
 
     @ExceptionHandler(Exception.class)

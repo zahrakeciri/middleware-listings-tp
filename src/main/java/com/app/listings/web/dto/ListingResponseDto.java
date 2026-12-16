@@ -1,5 +1,6 @@
 package com.app.listings.web.dto;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import tools.jackson.dataformat.xml.annotation.JacksonXmlRootElement;
 import com.app.listings.domain.Category;
 import com.app.listings.domain.entity.Listing;
@@ -16,6 +17,7 @@ import java.time.Instant;
  *  - a V2 DTO (V1 + negotiable; the private fields - active, address, geo -
  *    included only for the owner)
  */
+@JsonInclude(JsonInclude.Include.NON_NULL)
 @JacksonXmlRootElement(localName = "listing")
 public class ListingResponseDto {
 

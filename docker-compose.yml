@@ -95,6 +95,8 @@ services:
       # on the shared volume, which Alloy (Monitoring TP) tails. Harmless for the other TPs.
       # (LOG_FILE would NOT work: Spring Boot reads LOGGING_FILE_NAME.)
       LOGGING_FILE_NAME: "/listings-logs/listings.log"
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      LISTINGS_AI_MODEL: ${LISTINGS_AI_MODEL:-gemini-flash-latest}
     ports:
       # Host 8080 for every TP (TP1, Keycloak, Monitoring — no collision:
       # Keycloak moves to host 8081, see ../keycloak/docker-compose.yml).

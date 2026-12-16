@@ -115,6 +115,14 @@ public class ListingServiceImpl implements ListingService {
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public Listing findOwned(Long id, Long requestingUserId) {
+        Listing listing = findById(id, requestingUserId);
+        requireOwner(listing, requestingUserId);
+        return listing;
+    }
+
+    @Override
     public Listing update(Long id, Long requestingUserId, ListingRequestDto dto) {
         Listing listing = findById(id, requestingUserId);
         requireOwner(listing, requestingUserId);

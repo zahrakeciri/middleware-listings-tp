@@ -28,6 +28,8 @@ public interface ListingService {
     Page<Listing> searchAround(double lat, double lng, int radiusKm, Category category,
                               BigDecimal maxPrice, Long requestingUserId, Pageable pageable);
 
+    Listing findOwned(Long id, Long requestingUserId);
+
     Listing update(Long id, Long requestingUserId, ListingRequestDto dto);
 
     void delete(Long id, Long requestingUserId);
