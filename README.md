@@ -1,4 +1,4 @@
-# Spring Boot TP1 — listings API
+# Spring Boot TP1 + TP2 (AI) — listings API
 
 Zahra Keciri and Celia (pair work)
 
@@ -9,6 +9,10 @@ It uses Spring Boot 4 with PostgreSQL and Liquibase.
 
 We did all the core steps: 1, 2a to 2e, 3, 5, 6a, 6b and 8.
 We also did the bonus steps 4 (XML), 7 (geolocation) and 9 (distance search).
+
+For TP2 we chose the AI subject. It is on the branch `tp2-ia` and it is explained in the section
+[TP2 — AI layer](#tp2--ai-layer-mcp-server) at the end of this file.
+The branch `main` keeps TP1 alone.
 
 ## How to run
 
@@ -111,3 +115,132 @@ Liquibase creates the columns at startup. We added two files:
 - Login uses HTTP Basic with no session. There is no cookie.
 - The price is a `BigDecimal` with 2 decimals so it stays exact.
 - The category is saved by its name and not by its position.
+
+## TP2 — AI layer (MCP server)
+
+### What we built
+
+Our API is now also an MCP server (Model Context Protocol, version 2026-07-28).
+An AI client can call our Java code with a question in natural language.
+
+- The MCP endpoint is `POST /mcp` on the same port 8080. It uses Spring AI 2.1 with `protocol: MODERN`.
+- We expose three tools in `com.app.listings.ai.tools.ListingTools`:
+
+| Tool | Parameters | What it does |
+|---|---|---|
+| `get_listing` | `id` (required) | reads one listing, same data as `GET /listings/{id}` |
+| `list_listings` | `category`, `maxPrice` (optional) | searches the listings, same ids as `GET /listings` |
+| `change_listing_price` | `id`, `newPrice` | changes the price of one of the caller's own listings |
+
+- The tools call our TP1 `ListingService`. They never touch the database directly.
+  So the rules of TP1 stay the same (hidden listings, owner check).
+- `AiToolsConfig` publishes the tools with a `ToolCallbackProvider`.
+- `AiErrorMapper` turns the TP1 exceptions into tool errors that start with the status:
+  `404` for an unknown listing, `403` for a listing of someone else, `422 newPrice` for a price of 0 or less.
+- Bonus 5: `POST /listings/{id}/ai-description` (owner only) asks Gemini for a short description
+  built from the listing fields. Without a key the answer is `503` with `code: LLM_UNAVAILABLE`.
+
+### How to run
+
+```bash
+docker compose up -d --build
+```
+
+The MCP tests are in the Bruno collection of the TP2 repository (`middleware-ia-tp/bruno`).
+The setup folder must run in the same command as the step folder,
+because it keeps the id of the listing it creates:
+
+```bash
+npx @usebruno/cli run "Setup - accounts and listing" "Step 1 - MCP server" --env local
+npx @usebruno/cli run "Setup - accounts and listing" "Step 2 - Read tools" --env local
+npx @usebruno/cli run "Setup - accounts and listing" "Step 4 - Write tool and ownership" --env local
+```
+
+Results: Step 1 6/6, Step 2 15/15, Step 4 17/17.
+
+For the bonus the Gemini key is read from the environment only:
+
+```bash
+export GEMINI_API_KEY="..."      # never written in the repo
+docker compose up -d --build
+```
+
+### The AI client
+
+We used Antigravity (Google). Its file `mcp_config.json` has this entry:
+
+```json
+{
+  "mcpServers": {
+    "listings": {
+      "serverUrl": "http://localhost:8080/mcp",
+      "headers": { "Authorization": "Basic YWxpY2VAdGVzdC5vcmc6c2VjcmV0MTIz" }
+    }
+  }
+}
+```
+
+The header is `alice@test.org:secret123` in base64. So the AI acts as the seller alice.
+These are the test accounts of the TP, not real passwords.
+
+### Transcript
+
+**1. The client sees our three tools**
+
+![tools](docs/tp2/01-ia-outils.png)
+
+**2. Read: "What do you have in sports under 500?"**
+
+The client chose `list_listings` by itself and filled the parameters:
+
+![tool call](docs/tp2/02-ia-lecture-appel.png)
+
+Its answer:
+
+![answer](docs/tp2/03-ia-lecture-reponse.png)
+
+The same listing read with the REST API. Listing 55 is a Bike at 320.00 in both:
+
+![curl 55](docs/tp2/04-curl-55-avant.png)
+
+**3. Write on her own listing: "Change the price of listing 55 to 300"**
+
+![write](docs/tp2/05-ia-ecriture.png)
+
+The REST API shows the new price. It was 320.00 and it is now 300.00:
+
+![curl 55 after](docs/tp2/06-curl-55-apres.png)
+
+**4. Write on a listing of bob: refused with 403**
+
+We created listing 57 with the account of bob:
+
+![bob listing](docs/tp2/07-curl-bob-cree-57.png)
+
+Then we asked the client (logged as alice) to change its price to 10.
+Our code refused:
+
+![403](docs/tp2/08-ia-403.png)
+
+The price did not change. It is still 80.00:
+
+![curl 57](docs/tp2/09-curl-57-inchange.png)
+
+### Decision log
+
+- **Why Basic auth on `/mcp`.** The MCP route keeps the default deny of TP1.
+  Without the header the client gets 401 and cannot even list the tools.
+  With the header every tool call runs as one real seller. This is what makes the owner check work in the write tool.
+- **Why the tools call the service.** The owner check and the visibility rules are in `ListingService`.
+  If a tool used the repository it could skip them. Calling the service keeps one place for the rules.
+- **Why the errors start with the status.** Spring AI already turns an exception into a tool result with `isError: true`.
+  But the raw message does not say if the listing is missing or forbidden.
+  With `404 …` or `403 …` at the start the AI can explain the real reason to the user.
+- **The AI chooses, our code decides.** The client picks the tool and the parameters.
+  It cannot go around the rules: in the transcript it tried to change a listing of bob and got 403.
+- **Spring AI is not the Gemini call.** Spring AI makes our API an MCP server: an AI calls us.
+  In the bonus it is the opposite: our API calls Gemini with the `google-genai` SDK.
+  They are two different libraries for two different directions.
+- **Why the Gemini key is in the environment only.** A key in the code or in `application.yml` would end in git history and anyone could use it.
+  `docker-compose.yml` only has `GEMINI_API_KEY: ${GEMINI_API_KEY:-}`, a reference and not the value.
+  Without a key the endpoint answers 503 and not 500.
