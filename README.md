@@ -136,7 +136,9 @@ An AI client can call our Java code with a question in natural language.
   So the rules of TP1 stay the same (hidden listings, owner check).
 - `AiToolsConfig` publishes the tools with a `ToolCallbackProvider`.
 - `AiErrorMapper` turns the TP1 exceptions into tool errors that start with the status:
-  `404` for an unknown listing, `403` for a listing of someone else, `422 newPrice` for a price of 0 or less.
+  `404` for an unknown listing and `403` for a listing of someone else.
+- `change_listing_price` checks the new price first. A price of 0 or less gives a tool error `422 newPrice`
+  and the service is not called.
 - Bonus 5: `POST /listings/{id}/ai-description` (owner only) asks Gemini for a short description
   built from the listing fields. Without a key the answer is `503` with `code: LLM_UNAVAILABLE`.
 
@@ -243,4 +245,4 @@ The price did not change. It is still 80.00:
   They are two different libraries for two different directions.
 - **Why the Gemini key is in the environment only.** A key in the code or in `application.yml` would end in git history and anyone could use it.
   `docker-compose.yml` only has `GEMINI_API_KEY: ${GEMINI_API_KEY:-}`, a reference and not the value.
-  Without a key the endpoint answers 503 and not 500.
+  Without a key the endpoint answers 503 and not 500.cd ~/middleware-listings-tp-main/middleware-listings-tp-main
