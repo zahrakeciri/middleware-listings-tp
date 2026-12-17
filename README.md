@@ -245,4 +245,4 @@ The price did not change. It is still 80.00:
   They are two different libraries for two different directions.
 - **Why the Gemini key is in the environment only.** A key in the code or in `application.yml` would end in git history and anyone could use it.
   `docker-compose.yml` only has `GEMINI_API_KEY: ${GEMINI_API_KEY:-}`, a reference and not the value.
-  Without a key the endpoint answers 503 and not 500.cd ~/middleware-listings-tp-main/middleware-listings-tp-main
+  Without a key the endpoint answers 503 and not 500.
