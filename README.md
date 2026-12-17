@@ -163,7 +163,7 @@ Results: Step 1 6/6, Step 2 15/15, Step 4 17/17.
 For the bonus the Gemini key is read from the environment only:
 
 ```bash
-export GEMINI_API_KEY="..."      # never written in the repo
+export GEMINI_API_KEY="..." 
 docker compose up -d --build
 ```
 
